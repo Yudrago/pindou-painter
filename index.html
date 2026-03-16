@@ -1,59 +1,197 @@
+<!--
+MIT License
+
+Copyright (c) 2026 [你的名字/昵称]
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>小吕拼豆专业绘画工具</title>
+<title>拼豆专业绘画工具（带网格线）</title>
 <style>
+/* 全局样式优化 */
 *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui, sans-serif}
-body{display:flex;flex-direction:column;align-items:center;padding:20px 10px;background:#f7f7f7;gap:16px}
-.panel{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,0.08);padding:12px 16px}
-.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button{padding:8px 12px;border:none;border-radius:6px;background:#4a6cf3;color:#fff;cursor:pointer;font-size:14px}
+body{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:20px 10px;
+  background:#f7f7f7;
+  gap:16px;
+  min-height:100vh;
+}
+/* 面板样式优化 */
+.panel{
+  background:#fff;
+  border-radius:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.08);
+  padding:12px 16px;
+  width:100%;
+  max-width:1200px; /* 适配宽屏 */
+}
+/* 控制栏布局优化 */
+.controls{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-start;
+  padding:8px 0;
+}
+/* 按钮样式统一优化 */
+button{
+  padding:8px 12px;
+  border:none;
+  border-radius:6px;
+  background:#4a6cf3;
+  color:#fff;
+  cursor:pointer;
+  font-size:14px;
+  white-space:nowrap; /* 防止按钮文字换行 */
+}
 button.secondary{background:#6c757d}
 button.danger{background:#dc3545}
-button:hover{opacity:0.9}
-.size-inputs{display:flex;gap:6px;align-items:center}
-.size-inputs input{width:60px;padding:6px 8px;border:1px solid #ddd;border-radius:6px}
-.color-panel{max-width:480px;display:grid;grid-template-columns:repeat(8, 1fr);gap:6px}
-.color-item{width:36px;height:36px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;border:2px solid transparent;cursor:pointer}
-.color-item.active{border-color:#000;transform:scale(1.05)}
-.canvas-wrap{position:relative}
-.canvas{display:grid;grid-gap:1px;background:#ddd;border:1px solid #ddd}
-.cell{width:28px;height:28px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500}
+button:hover{opacity:0.9;transform:scale(1.02)}
+button:active{transform:scale(0.98)}
+/* 尺寸输入框优化 */
+.size-inputs{
+  display:flex;
+  gap:6px;
+  align-items:center;
+  padding:4px 8px;
+  background:#f5f5f5;
+  border-radius:6px;
+}
+.size-inputs input{
+  width:70px;
+  padding:6px 8px;
+  border:1px solid #ddd;
+  border-radius:6px;
+  text-align:center;
+}
+/* 色板布局优化 */
+.color-panel{
+  max-width:100%;
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(36px, 1fr)); /* 自适应列数 */
+  gap:6px;
+  padding:8px 0;
+}
+.color-item{
+  width:36px;
+  height:36px;
+  border-radius:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+  font-weight:bold;
+  border:2px solid transparent;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.color-item.active{
+  border-color:#000;
+  transform:scale(1.05);
+  box-shadow:0 2px 4px rgba(0,0,0,0.1);
+}
+/* 画布容器优化 - 支持滚动 */
+.canvas-wrap{
+  position:relative;
+  width:100%;
+  overflow:auto; /* 大尺寸网格时滚动 */
+  border-radius:8px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);
+  background:#fff;
+  padding:8px;
+}
+/* 画布网格优化 */
+.canvas{
+  display:grid;
+  grid-gap:1px;
+  background:#ddd;
+  border:1px solid #ddd;
+  min-width:fit-content; /* 防止网格压缩 */
+}
+/* 单元格优化 - 自适应尺寸 */
+.cell{
+  width:24px; /* 缩小单元格，适配大尺寸网格 */
+  height:24px;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:9px;
+  font-weight:500;
+  cursor:pointer;
+  transition:background 0.1s;
+}
 .cell:hover{background:#f0f0f0}
-.tip{font-size:13px;color:#666}
+/* 提示文字优化 */
+.tip{
+  font-size:13px;
+  color:#666;
+  padding:8px 0;
+  text-align:center;
+  width:100%;
+}
+/* 响应式适配 */
+@media (max-width:768px) {
+  .cell{width:20px;height:20px}
+  .color-item{width:32px;height:32px}
+  .controls{justify-content:center}
+}
 </style>
 </head>
 <body>
 
-<h2>🧩 小吕拼豆专业绘画工具</h2>
+<h2>🧩 拼豆专业绘画工具（104x104网格）</h2>
 
 <div class="panel controls">
   <div class="size-inputs">
-    <span>网格：</span>
-    <input type="number" id="w" value="20" min="4" max="50"> × 
-    <input type="number" id="h" value="20" min="4" max="50">
-    <button id="apply">应用</button>
+    <span>网格尺寸：</span>
+    <input type="number" id="w" value="20" min="4" max="104" placeholder="宽"> × 
+    <input type="number" id="h" value="20" min="4" max="104" placeholder="高">
+    <button id="apply">应用尺寸</button>
   </div>
   <button id="eraser">🧽 橡皮擦</button>
   <button id="toggleLabel">显示/隐藏色号</button>
   <button id="clear" class="danger">清空画布</button>
   <button id="importJson">📂 导入JSON</button>
   <button id="saveJson">💾 保存JSON</button>
-  <button class="secondary" id="saveImgNo">🖼️ 保存图片（无色号+网格）</button>
-  <button class="secondary" id="saveImgWith">🖼️ 保存图片（带色号+网格）</button>
+  <button class="secondary" id="saveImgNo">🖼️ 图片（无色号+网格）</button>
+  <button class="secondary" id="saveImgWith">🖼️ 图片（带色号+网格）</button>
 </div>
 
 <div class="panel color-panel" id="colorPanel"></div>
 
 <div class="canvas-wrap">
   <div class="canvas" id="canvas"></div>
-  <div class="tip" id="tip"></div>
 </div>
 
+<div class="tip" id="tip">提示：最大支持104×104网格，大尺寸网格可滚动查看 | 点击色块选择颜色，鼠标拖拽绘制</div>
+
 <script>
-// 拼豆标准色卡（已修正所有错误）
+// 拼豆标准色卡
 const colors = {
 "A1":"#FAF5CD","A2":"#FCFED6","A3":"#FCFF92","A4":"#F7EC5C","A5":"#FD83A9","A6":"#FDA951","A7":"#FA8C4F","A8":"#FBDA4D","A9":"#F79D5F","A10":"#F47E38","A11":"#FEDB99","A12":"#FDA276","A13":"#FEC667","A14":"#F75842","A15":"#FBF65E","A16":"#FEFF97","A17":"#FDE175","A18":"#FCBF80","A19":"#FD7E77","A20":"#F9D66E","A21":"#FAE393","A22":"#EDF878","A23":"#E4C8BA","A24":"#F3F6A9","A25":"#FFD785","A26":"#FFC734",
 "B1":"#DFF13B","B2":"#64F343","B3":"#A1F586","B4":"#5FDF34","B5":"#39E158","B6":"#64E0A4","B7":"#3EAE7C","B8":"#1D9B54","B9":"#2A5037","B10":"#9AD1BA","B11":"#627032","B12":"#1A6E3D","B13":"#C8E87D","B14":"#ABE84F","B15":"#305335","B16":"#C0ED4F","B17":"#9EB33E","B18":"#E6ED4F","B19":"#26B78E","B20":"#CBECCF","B21":"#18616A","B22":"#0A4241","B23":"#343B1A","B24":"#E8FAA6","B25":"#4E846D","B26":"#907C35","B27":"#D0E0AF","B28":"#9EE5AB","B29":"#6DF55F","B30":"#E3FBB1","B31":"#B4E691","B32":"#92B060",
@@ -66,183 +204,334 @@ const colors = {
 "M1":"#BBC6B6","M2":"#909994","M3":"#697E80","M4":"#E0D4BC","M5":"#D1CCAF","M6":"#B0AA86","M7":"#B0A796","M8":"#AE7F82","M9":"#A68862","M10":"#C4B3BB","M11":"#9E7592","M12":"#644A51","M13":"#C79266","M14":"#C27464","M15":"#747D7A"
 };
 
-let current = "A1";
-let w = 20, h = 20;
-let data = {};
-let showLabel = false;
+// 全局变量 - 调整最大尺寸为104
+let currentColor = "A1";
+let gridWidth = 20, gridHeight = 20;
+const MAX_SIZE = 104; // 最大网格尺寸
+let drawData = {};
+let showColorLabel = false;
 let isDrawing = false;
 
-function isLight(hex){
-  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
-  return (r*299+g*587+b*114)/1000 > 130;
+/**
+ * 判断颜色亮度（用于色号文字显示）
+ */
+function isLightColor(hex) {
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return (r * 299 + g * 587 + b * 114) / 1000 > 130;
 }
 
-function buildColorPanel(){
-  const p = document.getElementById("colorPanel");
-  p.innerHTML = "";
-  for(const [code,hex] of Object.entries(colors)){
-    const div = document.createElement("div");
-    div.className = "color-item";
-    div.dataset.code = code;
-    div.style.background = hex;
-    div.style.color = isLight(hex) ? "#000":"#fff";
-    div.innerText = code;
-    div.onclick = () => {
-      document.querySelectorAll(".color-item").forEach(i=>i.classList.remove("active"));
-      div.classList.add("active");
-      current = code;
-    };
-    p.appendChild(div);
+/**
+ * 构建颜色面板
+ */
+function buildColorPanel() {
+  const panel = document.getElementById("colorPanel");
+  panel.innerHTML = "";
+  
+  // 按字母分组排序色卡，更易查找
+  const sortedColors = Object.entries(colors).sort((a, b) => a[0].localeCompare(b[0]));
+  
+  for (const [code, hex] of sortedColors) {
+    const colorItem = document.createElement("div");
+    colorItem.className = "color-item";
+    colorItem.dataset.code = code;
+    colorItem.style.background = hex;
+    colorItem.style.color = isLightColor(hex) ? "#000" : "#fff";
+    colorItem.innerText = code;
+    
+    // 点击选择颜色
+    colorItem.addEventListener("click", () => {
+      document.querySelectorAll(".color-item").forEach(item => item.classList.remove("active"));
+      colorItem.classList.add("active");
+      currentColor = code;
+      showTip(`已选择颜色：${code}`);
+    });
+    
+    panel.appendChild(colorItem);
   }
+  
+  // 默认选中第一个颜色
   document.querySelector(".color-item").classList.add("active");
 }
 
-function render(){
+/**
+ * 渲染画布网格
+ */
+function renderCanvas() {
   const canvas = document.getElementById("canvas");
   canvas.innerHTML = "";
-  canvas.style.gridTemplateColumns = `repeat(${w}, 28px)`;
-  for(let y=0;y<h;y++){
-    for(let x=0;x<w;x++){
-      const key = `${x},${y}`;
-      const c = data[key] || "H1";
+  
+  // 设置网格布局
+  canvas.style.gridTemplateColumns = `repeat(${gridWidth}, 24px)`;
+  
+  // 渲染每个单元格
+  for (let y = 0; y < gridHeight; y++) {
+    for (let x = 0; x < gridWidth; x++) {
+      const cellKey = `${x},${y}`;
+      const colorCode = drawData[cellKey] || "H1";
       const cell = document.createElement("div");
+      
       cell.className = "cell";
       cell.dataset.x = x;
       cell.dataset.y = y;
-      cell.style.background = colors[c];
-      if(showLabel && data[key]){
-        cell.innerText = c;
-        cell.style.color = isLight(colors[c]) ? "#000":"#fff";
+      cell.style.background = colors[colorCode];
+      
+      // 显示色号（如果开启）
+      if (showColorLabel && drawData[cellKey]) {
+        cell.innerText = colorCode;
+        cell.style.color = isLightColor(colors[colorCode]) ? "#000" : "#fff";
       }
-      // 绘画
-      cell.onmousedown = () => { isDrawing=true; draw(cell,x,y) };
-      cell.onmouseenter = () => isDrawing && draw(cell,x,y);
+      
+      // 绘画事件绑定
+      cell.addEventListener("mousedown", () => {
+        isDrawing = true;
+        drawCell(cell, x, y);
+      });
+      cell.addEventListener("mouseenter", () => {
+        if (isDrawing) drawCell(cell, x, y);
+      });
+      
       canvas.appendChild(cell);
     }
   }
-  document.onmouseup = () => isDrawing=false;
+  
+  // 全局鼠标松开停止绘画
+  document.addEventListener("mouseup", () => {
+    isDrawing = false;
+  });
+  
+  showTip(`画布已渲染：${gridWidth}×${gridHeight} 网格`);
 }
 
-function draw(el,x,y){
-  const key = `${x},${y}`;
-  data[key] = current;
-  el.style.background = colors[current];
-  if(showLabel){
-    el.innerText = current;
-    el.style.color = isLight(colors[current])?"#000":"#fff";
-  }else el.innerText = "";
+/**
+ * 绘制单个单元格
+ */
+function drawCell(cell, x, y) {
+  const cellKey = `${x},${y}`;
+  drawData[cellKey] = currentColor;
+  
+  // 更新单元格样式
+  cell.style.background = colors[currentColor];
+  if (showColorLabel) {
+    cell.innerText = currentColor;
+    cell.style.color = isLightColor(colors[currentColor]) ? "#000" : "#fff";
+  } else {
+    cell.innerText = "";
+  }
 }
 
-function toggleLabel(){
-  showLabel = !showLabel;
-  render();
+/**
+ * 切换色号显示/隐藏
+ */
+function toggleColorLabel() {
+  showColorLabel = !showColorLabel;
+  renderCanvas();
+  showTip(showColorLabel ? "已显示色号" : "已隐藏色号");
 }
 
-function clearCanvas(){
-  if(confirm("确定清空？")){ data={}; render() }
+/**
+ * 清空画布
+ */
+function clearCanvas() {
+  if (confirm("确定要清空整个画布吗？此操作不可恢复！")) {
+    drawData = {};
+    renderCanvas();
+    showTip("画布已清空");
+  }
 }
 
-function saveJson(){
-  const blob = new Blob([JSON.stringify({w,h,data})],{type:"application/json"});
+/**
+ * 应用网格尺寸
+ */
+function applyGridSize() {
+  const newWidth = parseInt(document.getElementById("w").value);
+  const newHeight = parseInt(document.getElementById("h").value);
+  
+  // 验证尺寸范围
+  if (isNaN(newWidth) || isNaN(newHeight)) {
+    showTip("请输入有效的数字！");
+    return;
+  }
+  
+  if (newWidth < 4 || newWidth > MAX_SIZE || newHeight < 4 || newHeight > MAX_SIZE) {
+    showTip(`尺寸范围：4-${MAX_SIZE}，请重新输入！`);
+    return;
+  }
+  
+  // 更新尺寸并重新渲染
+  gridWidth = newWidth;
+  gridHeight = newHeight;
+  drawData = {}; // 清空原有绘图数据
+  renderCanvas();
+  
+  // 滚动到画布顶部
+  document.querySelector(".canvas-wrap").scrollTop = 0;
+  document.querySelector(".canvas-wrap").scrollLeft = 0;
+}
+
+/**
+ * 保存为JSON文件
+ */
+function saveAsJson() {
+  const exportData = {
+    width: gridWidth,
+    height: gridHeight,
+    data: drawData,
+    createTime: new Date().toLocaleString()
+  };
+  
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `拼豆_${new Date().getTime()}.json`;
+  a.download = `拼豆绘画_${gridWidth}x${gridHeight}_${new Date().getTime()}.json`;
   a.click();
-  tip("JSON 已保存");
+  
+  showTip("JSON文件已保存");
 }
 
-function importJson(){
+/**
+ * 导入JSON文件
+ */
+function importFromJson() {
   const input = document.createElement("input");
   input.type = "file";
   input.accept = ".json";
-  input.onchange = e => {
-    const f = e.target.files[0];
-    if(!f)return;
-    const r = new FileReader();
-    r.onload = e=>{
-      try{
-        const j = JSON.parse(e.target.result);
-        w=j.w||20; h=j.h||20; data=j.data||{};
-        document.getElementById("w").value=w;
-        document.getElementById("h").value=h;
-        render();
-        tip("导入成功");
-      }catch(e){ tip("导入失败") }
+  
+  input.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const importData = JSON.parse(e.target.result);
+        
+        // 验证导入数据
+        if (!importData.width || !importData.height || !importData.data) {
+          showTip("导入文件格式错误！");
+          return;
+        }
+        
+        // 检查尺寸范围
+        if (importData.width > MAX_SIZE || importData.height > MAX_SIZE) {
+          showTip(`导入文件尺寸超过最大限制(${MAX_SIZE}×${MAX_SIZE})！`);
+          return;
+        }
+        
+        // 更新数据并渲染
+        gridWidth = importData.width;
+        gridHeight = importData.height;
+        drawData = importData.data;
+        
+        // 更新输入框显示
+        document.getElementById("w").value = gridWidth;
+        document.getElementById("h").value = gridHeight;
+        
+        renderCanvas();
+        showTip("JSON文件导入成功");
+        
+      } catch (error) {
+        showTip("导入失败：文件格式错误或损坏");
+        console.error("导入错误：", error);
+      }
     };
-    r.readAsText(f);
-  };
+    
+    reader.readAsText(file);
+  });
+  
   input.click();
 }
 
-// 核心优化：保存图片时添加网格线
-function saveImage(label){
-  const cellSize = 28;
-  const lineWidth = 1; // 网格线宽度（1px，清晰不突兀）
-  const cv = document.createElement("canvas");
-  // 画布尺寸需要预留网格线空间（边缘也有网格线）
-  cv.width = w * cellSize + (w + 1) * lineWidth;
-  cv.height = h * cellSize + (h + 1) * lineWidth;
-  const ctx = cv.getContext("2d");
+/**
+ * 保存为图片（带网格线）
+ */
+function saveAsImage(showLabel) {
+  const cellSize = 24;
+  const lineWidth = 1;
+  const canvas = document.createElement("canvas");
   
-  // 第一步：绘制整体背景（网格线底色）
-  ctx.fillStyle = "#dddddd"; // 网格线颜色（浅灰色，和网页一致）
-  ctx.fillRect(0, 0, cv.width, cv.height);
-
-  // 第二步：绘制每个色块（避开网格线）
-  for(let y=0;y<h;y++){
-    for(let x=0;x<w;x++){
-      const key = `${x},${y}`;
-      const c = data[key] || "H1";
-      // 计算每个色块的实际位置（加上网格线偏移）
+  // 计算画布尺寸（包含网格线）
+  canvas.width = gridWidth * cellSize + (gridWidth + 1) * lineWidth;
+  canvas.height = gridHeight * cellSize + (gridHeight + 1) * lineWidth;
+  
+  const ctx = canvas.getContext("2d");
+  
+  // 绘制网格背景
+  ctx.fillStyle = "#dddddd";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  
+  // 绘制每个单元格
+  for (let y = 0; y < gridHeight; y++) {
+    for (let x = 0; x < gridWidth; x++) {
+      const cellKey = `${x},${y}`;
+      const colorCode = drawData[cellKey] || "H1";
+      
+      // 计算单元格位置（含网格线偏移）
       const posX = x * cellSize + (x + 1) * lineWidth;
       const posY = y * cellSize + (y + 1) * lineWidth;
       
       // 绘制色块
-      ctx.fillStyle = colors[c];
+      ctx.fillStyle = colors[colorCode];
       ctx.fillRect(posX, posY, cellSize, cellSize);
       
       // 绘制色号（如果需要）
-      if(label && data[key]){
-        ctx.fillStyle = isLight(colors[c])?"#000":"#fff";
-        ctx.font = "10px sans-serif";
+      if (showLabel && drawData[cellKey]) {
+        ctx.fillStyle = isLightColor(colors[colorCode]) ? "#000" : "#fff";
+        ctx.font = "9px sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText(c, posX + cellSize/2, posY + cellSize/2);
+        ctx.fillText(colorCode, posX + cellSize/2, posY + cellSize/2);
       }
     }
   }
-
+  
   // 下载图片
   const a = document.createElement("a");
-  a.href = cv.toDataURL("image/png");
-  a.download = `拼豆_${label?"带色号":"无色号"}_带网格_${new Date().getTime()}.png`;
+  a.href = canvas.toDataURL("image/png");
+  a.download = `拼豆绘画_${gridWidth}x${gridHeight}_${showLabel?"带色号":"无色号"}_带网格_${new Date().getTime()}.png`;
   a.click();
-  tip(`图片已保存（${label?"带色号":"无色号"}+网格线）`);
+  
+  showTip(`图片已保存（${showLabel?"带色号":"无色号"}+网格线）`);
 }
 
-function tip(text){
-  document.getElementById("tip").innerText = text;
-  setTimeout(()=>document.getElementById("tip").innerText="",2000);
+/**
+ * 显示提示信息
+ */
+function showTip(text) {
+  const tipElement = document.getElementById("tip");
+  tipElement.innerText = text;
+  
+  // 3秒后恢复默认提示
+  setTimeout(() => {
+    tipElement.innerText = `提示：最大支持${MAX_SIZE}×${MAX_SIZE}网格，大尺寸网格可滚动查看 | 点击色块选择颜色，鼠标拖拽绘制`;
+  }, 3000);
 }
 
-// 绑定事件
-document.getElementById("apply").onclick = () => {
-  const nw = Number(document.getElementById("w").value);
-  const nh = Number(document.getElementById("h").value);
-  if(nw>=4&&nw<=50&&nh>=4&&nh<=50){w=nw;h=nh;data={};render()}
-  else tip("请输入4-50");
-};
-document.getElementById("eraser").onclick = () => { current="H1"; tip("橡皮擦已启用") };
-document.getElementById("toggleLabel").onclick = toggleLabel;
-document.getElementById("clear").onclick = clearCanvas;
-document.getElementById("saveJson").onclick = saveJson;
-document.getElementById("importJson").onclick = importJson;
-document.getElementById("saveImgNo").onclick = ()=>saveImage(false);
-document.getElementById("saveImgWith").onclick = ()=>saveImage(true);
+// ========== 事件绑定 ==========
+document.getElementById("apply").addEventListener("click", applyGridSize);
+document.getElementById("eraser").addEventListener("click", () => {
+  currentColor = "H1";
+  showTip("已切换为橡皮擦模式（白色）");
+});
+document.getElementById("toggleLabel").addEventListener("click", toggleColorLabel);
+document.getElementById("clear").addEventListener("click", clearCanvas);
+document.getElementById("importJson").addEventListener("click", importFromJson);
+document.getElementById("saveJson").addEventListener("click", saveAsJson);
+document.getElementById("saveImgNo").addEventListener("click", () => saveAsImage(false));
+document.getElementById("saveImgWith").addEventListener("click", () => saveAsImage(true));
 
-// 启动
+// 尺寸输入框回车触发应用
+document.getElementById("w").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") applyGridSize();
+});
+document.getElementById("h").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") applyGridSize();
+});
+
+// ========== 初始化 ==========
 buildColorPanel();
-render();
+renderCanvas();
 </script>
 </body>
 </html>
